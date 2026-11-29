@@ -1,11 +1,11 @@
 import csv
 from pathlib import Path
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
-from django.db import IntegrityError, transaction
-from django.utils import timezone
-from django.utils.dateparse import parse_datetime
-from api.models import Observation, Station # Modelos que representam as tabelas do banco de dados.
+from django.core.management.base import BaseCommand, CommandError # Criação e tratamento de erros de comandos CLI
+from django.db import IntegrityError, transaction # Controle de transações e erros de integridade no banco
+from django.utils import timezone # Manipulação de datas com fuso horário
+from django.utils.dateparse import parse_datetime # Conversão de strings em objetos datetime
+from api.models import Observation, Station 
 
 
 # Colunas obrigatórias de cada CSV.
@@ -128,8 +128,7 @@ class Command(BaseCommand):
                     row["observed_at"], line_number
                 )
 
-                # Procura uma observação com a mesma estação, métrica e data/hora.
-                # Se encontrar, atualiza os valores; caso contrário, cria um novo registro.
+                # Atualiza a observação existente (por estação, métrica e data/hora) ou cria uma nova.
                 _, created = Observation.objects.update_or_create(
                     station=station,
                     metric=row["metric"],

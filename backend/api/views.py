@@ -1,20 +1,23 @@
 from datetime import timedelta
-from django.utils import timezone
-from rest_framework import viewsets, status # viewsets para criar CRUD da API automaticamente
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from .models import Station, Observation # modelos do app
-from .serializers import StationSerializer, ObservationPointSerializer
-from django_filters.rest_framework import DjangoFilterBackend
-from .filters import StationFilter
-from rest_framework.renderers import JSONRenderer
-from .renderers import SeriesBrowsableRenderer
-from .schemas import (station_series_schema, station_summary_schema,)
+
 from django.shortcuts import redirect  # Redireciona o navegador para outra rota.
 from django.urls import reverse  # Obtém a URL a partir do nome de uma rota.
-from rest_framework.renderers import BrowsableAPIRenderer  # Identifica requisições feitas pela interface HTML do DRF.
+from django.utils import timezone
+from django_filters.rest_framework import DjangoFilterBackend
 
-# Unidade de cada métrica (a mesma regra da constraint chk_obs_metric_unit_match do model)
+from rest_framework import viewsets, status # Classes base para criação dos endpoints (CRUD) da api e os códigos de status HTTP do DRF.
+from rest_framework.decorators import action
+from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer  # Renderiza a API em HTML e JSON.
+from rest_framework.response import Response
+
+from .models import Station, Observation
+from .serializers import StationSerializer, ObservationPointSerializer
+from .filters import StationFilter
+from .renderers import SeriesBrowsableRenderer
+from .schemas import (station_series_schema, station_summary_schema,)
+
+
+# Unidade de cada métrica.
 UNIT_BY_METRIC = {
     Observation.Metric.LEVEL: Observation.Unit.METERS,
     Observation.Metric.RAIN: Observation.Unit.MM_PER_HOUR,
@@ -25,13 +28,12 @@ MIN_HOURS = 1
 MAX_HOURS = 72
 
 
-# ViewSet para o recurso Station:
-# - fornece endpoints padrão (list, retrieve, create, update, destroy) pelo ModelViewSet,
+# Fornece endpoints padrão (list, retrieve, create, update, destroy) pelo ModelViewSet,
 class StationViewSet(viewsets.ModelViewSet):
-    queryset = Station.objects.all().order_by('id') # queryset base, ordenado por id
-    serializer_class = StationSerializer # serializer usado para (de)serializar Station
+    queryset = Station.objects.all() # Retorna todos os objetos da tabela station
+    serializer_class = StationSerializer # Indica a classe responsável para transformar os dados em formato JSON.
 
-    filter_backends = [DjangoFilterBackend]  # habilita filtragem via django-filter
+    filter_backends = [DjangoFilterBackend]  # Habilita filtragem via django-filter
     filterset_class = StationFilter
 
     # GET /api/stations/{id}/summary
@@ -81,7 +83,7 @@ class StationViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=['get'],
         url_path='series',
-        renderer_classes=[JSONRenderer, SeriesBrowsableRenderer],  # JSON normal + tela do DRF com formulário
+        renderer_classes=[JSONRenderer, SeriesBrowsableRenderer],  # JSON normal + tela do DRF com formulário.
     )
     def series(self, request, pk=None):
         """
@@ -94,9 +96,9 @@ class StationViewSet(viewsets.ModelViewSet):
         Exemplo: /api/stations/EST-01/series?metric=level&hours=24
         Para um formulário interativo, use /api/docs/.
         """
-        station = self.get_object() # 404 automático se a estação não existe
+        station = self.get_object() # 404 automático se a estação não existe.
 
-        # Valida a métrica (obrigatória)
+        # Valida a métrica (obrigatória).
         metric = request.query_params.get('metric')
         if metric not in Observation.Metric.values:
             return Response(
@@ -104,7 +106,7 @@ class StationViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Valida a janela de horas (opcional, padrão 24, entre 1 e 72)
+        # Valida a janela de horas (opcional, padrão 24, entre 1 e 72).
         try:
             hours = int(request.query_params.get('hours', DEFAULT_HOURS))
         except ValueError:
@@ -115,11 +117,11 @@ class StationViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        since = timezone.now() - timedelta(hours=hours) # Define o horário de início da busca
+        since = timezone.now() - timedelta(hours=hours) # Define o horário de início da busca.
         observations = (
-            station.observations # Acessa apenas as observações vinculadas a esta estação específica
-            .filter(metric=metric, observed_at__gte=since) # Filtra pela métrica desejada e pega apenas registros feitos a partir da data de corte (maior ou igual)
-            .order_by('observed_at') # Ordena os resultados do mais antigo para o mais recente (ordem cronológica)
+            station.observations # Acessa apenas as observações vinculadas a esta estação específica.
+            .filter(metric=metric, observed_at__gte=since) # Filtra pela métrica desejada e pega apenas registros feitos a partir da data de corte (maior ou igual).
+            .order_by('observed_at') # Ordena os resultados do mais antigo para o mais recente (ordem cronológica).
         )
 
         return Response({
@@ -127,12 +129,12 @@ class StationViewSet(viewsets.ModelViewSet):
             'metric': metric,
             'unit': UNIT_BY_METRIC[metric],
             'hours': hours,
-            'simulated': True, # dados fictícios (exigência do desafio)
+            'simulated': True, # Dados fictícios.
             'source': Observation.Source.SYNTHETIC,
             'points': ObservationPointSerializer(observations, many=True).data, 
         })
 
-    # Personaliza a resposta filtro id
+    # Personaliza a resposta filtro id.
     def list(self, request, *args, **kwargs):
 
         station_id = request.query_params.get('id')
