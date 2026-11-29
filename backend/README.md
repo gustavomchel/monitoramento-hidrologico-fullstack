@@ -174,10 +174,11 @@ python manage.py runserver
 
 O seed gera `api/data/stations.csv` e `api/data/observations.csv`. Ele utiliza a hora atual em UTC como referência; a importação utiliza `update_or_create` para evitar duplicações das mesmas chaves. A execução em horários diferentes pode gerar novos registros, portanto **idempotência não significa manter sempre a mesma quantidade total de observações**.
 
-Para verificar testes:
+Para verificar testes, esteja dentro da pasta `backend` para usar `manage.py`:
 
 ```bash
-python manage.py test
+python manage.py test api.tests.test_unit # Testes unitários
+python manage.py test api.tests.test_api # Testes de integração
 ```
 
 ## 8. Autenticação (funcionalidade adicional)
