@@ -3,7 +3,7 @@ from django.db.models import Q
 
 
 class Station(models.Model):
-    # Estação hidrológica
+    # Estação hidrológica.
     id = models.CharField(primary_key=True, max_length=10)
     name = models.CharField(max_length=100)
     river = models.CharField(max_length=100)
@@ -13,7 +13,7 @@ class Station(models.Model):
         db_table = 'station'
         ordering = ["id"]
         constraints = [
-            # Garante que o seed não duplique estações
+            # Garante que o seed não duplique estações.
             models.UniqueConstraint(
                 fields=["name", "river", "municipality"],
                 name="uniq_station_name_river_municipality",
@@ -21,13 +21,12 @@ class Station(models.Model):
         ]
 
     def __str__(self):
-        # Retorna a representação textual da estação, no formato 'Nome (Rio - Município)'.
-        # Não afeta o banco de dados nem o JSON da API.
+        # Representação textual da estação (não afeta o banco nem a API).
         return f"{self.name} ({self.river} - {self.municipality})"
 
 
 class Observation(models.Model):
-    # Observação sintética de nível ou chuva de uma estação
+    # Observação sintética de nível ou chuva de uma estação.
 
     class Metric(models.TextChoices):
         LEVEL = "level", "Nível"
@@ -46,7 +45,7 @@ class Observation(models.Model):
         on_delete=models.CASCADE,
         related_name="observations",
     )
-    # Sempre armazenado e exibido em formato 'UTC'
+    # Sempre armazenado e exibido em formato 'UTC'.
     observed_at = models.DateTimeField()
     value = models.FloatField()
     metric = models.CharField(max_length=10, choices=Metric.choices)
@@ -61,7 +60,7 @@ class Observation(models.Model):
         db_table = 'observation'
         ordering = ["observed_at", "id"]
         indexes = [
-            # Acelera o histórico filtrado por estação, métrica e período
+            # Acelera o histórico filtrado por estação, métrica e período.
             models.Index(
                 fields=["station", "metric", "observed_at"],
                 name="idx_obs_station_metric_time",
@@ -69,19 +68,19 @@ class Observation(models.Model):
         ]
 
         constraints = [
-            # Seed idempotente, sem observações duplicadas
+            # Seed idempotente, sem observações duplicadas.
             models.UniqueConstraint(
                 fields=["station", "metric", "observed_at"],
                 name="uniq_obs_station_metric_time",
             ),
 
-            # Métricas com apenas 'level' e 'rain'
+            # Métricas com apenas 'level' e 'rain'.
             models.CheckConstraint(
                 condition=Q(metric__in=["level", "rain"]),
                 name="chk_obs_metric_valid",
             ),
 
-            # Unidade coerente com a métrica
+            # Unidade coerente com a métrica.
             models.CheckConstraint(
                 condition=(
                     Q(metric="level", unit="m")

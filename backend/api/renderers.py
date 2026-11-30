@@ -5,7 +5,7 @@ from rest_framework.renderers import BrowsableAPIRenderer
 
 
 class SeriesQueryForm(forms.Form):
-    # Formulário que aparece na tela do DRF (botão "Filters") para o histórico da estação
+    # Formulário que aparece na tela do DRF (botão "Filters") para o histórico da estação.
     metric = forms.ChoiceField(
         label="Métrica",
         choices=[("level", "Nível (m)"), ("rain", "Chuva (mm/h)")],

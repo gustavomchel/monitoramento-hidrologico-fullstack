@@ -1,4 +1,5 @@
-import csv
+# Módulos nativos do Python para manipulação de CSV, cálculos, datas e caminhos de arquivos.
+import csv 
 import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
