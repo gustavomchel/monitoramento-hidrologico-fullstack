@@ -1,22 +1,13 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-import {
-  API_LINKS,
-  ENDPOINTS,
-  INSTITUTIONS,
-  REPO_URL,
-  TEAM,
-} from './content'
+import { API_LINKS, INSTITUTIONS, REPO_URL, TEAM } from './content'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
 
 import './Home.css'
 
 // Abre links externos em nova aba sem expor a página de origem.
 const externalLink = { target: '_blank', rel: 'noopener noreferrer' } as const
-
-// Nome "dono/repositório" exibido no cartão do repositório, derivado de REPO_URL.
-const repoName = REPO_URL.replace('https://github.com/', '')
 
 function Home() {
   useEffect(() => {
@@ -53,13 +44,6 @@ function Home() {
                 uma API REST e de um painel em React, organizando informações de estações, níveis
                 de rios e intensidade de chuva.
               </p>
-              <div className="actions">
-                <Link className="button button-light" to="/painel">Abrir o painel</Link>
-                <a className="button button-outline" href={API_LINKS.swagger} {...externalLink}>
-                  Documentação da API
-                </a>
-                <a className="button button-outline" href="#projeto">Conhecer o projeto</a>
-              </div>
             </div>
 
             <div className="hero-art" aria-hidden="true">
@@ -96,6 +80,14 @@ function Home() {
                 <p>Cadastro lógico de estações com identificação, nome, rio e município.</p>
               </article>
               <article className="feature">
+                <div className="feature-icon"><img src="/img/emoji-summary.svg" alt="" /></div>
+                <h3>Resumo</h3>
+                <p>
+                  Visão rápida das leituras mais recentes de nível e de chuva de cada estação,
+                  com unidade e horário.
+                </p>
+              </article>
+              <article className="feature">
                 <div className="feature-icon"><img src="/img/emoji-chart.svg" alt="" /></div>
                 <h3>Séries históricas</h3>
                 <p>
@@ -122,7 +114,7 @@ function Home() {
                 <h2 id="repositorio-titulo">Acesse o repositório do projeto</h2>
                 <p>
                   Consulte o código-fonte, acompanhe as alterações e conheça a evolução do
-                  desenvolvimento. Repositório: <code>{repoName}</code>
+                  desenvolvimento.
                 </p>
               </div>
               <a className="button repository-link" href={REPO_URL} {...externalLink}>
@@ -148,33 +140,16 @@ function Home() {
 
             <div className="api-layout">
               <div>
-                <h3>O que pode ser consultado?</h3>
-                <p className="muted">
-                  Os recursos abaixo são disponibilizados pela API sob o prefixo <code>/api/</code>.
-                </p>
-                <div className="endpoint-list">
-                  {ENDPOINTS.map((endpoint) => (
-                    <div className="endpoint" key={`${endpoint.method}-${endpoint.path}`}>
-                      <span className={`method method-${endpoint.method.toLowerCase()}`}>
-                        {endpoint.method}
-                      </span>
-                      <code>{endpoint.path}</code>
-                      <br />
-                      <span className="muted">{endpoint.description}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
                 <h3>Documentação e ferramentas</h3>
                 <p className="muted">
-                  Use a documentação interativa para visualizar parâmetros, testar requisições e
-                  entender as respostas sem precisar montar manualmente cada URL de endpoint. Os
-                  links de API, Swagger e Redoc exigem o backend em execução.
+                  A API entrega os dados de estações, resumos e séries históricas em formato JSON
+                  para o painel e para outras aplicações; o botão Acessar API abre a raiz dela,
+                  com os recursos disponíveis. O Swagger UI é a documentação interativa: mostra os
+                  endpoints e os parâmetros e permite testar requisições no próprio navegador. O
+                  Redoc apresenta a mesma documentação em formato de leitura, organizada por
+                  seções e fácil de consultar.
                 </p>
                 <div className="actions">
-                  <Link className="button commom-button" to="/painel">Abrir o painel</Link>
                   <a className="button commom-button" href={API_LINKS.root} {...externalLink}>Acessar API</a>
                   <a className="button commom-button" href={API_LINKS.swagger} {...externalLink}>Acessar Swagger UI</a>
                   <a className="button commom-button" href={API_LINKS.redoc} {...externalLink}>Acessar Redoc</a>

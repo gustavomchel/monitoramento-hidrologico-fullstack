@@ -13,35 +13,6 @@ export const API_LINKS = {
   redoc: `${API_BASE_URL}/api/redoc/`,
 }
 
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-
-export interface Endpoint {
-  method: HttpMethod
-  path: string
-  description: string
-}
-
-export const ENDPOINTS: Endpoint[] = [
-  {
-    method: 'GET',
-    path: '/api/stations',
-    description:
-      'Lista as estações disponíveis. Aceita filtros por id, name, river e municipality.',
-  },
-  { method: 'POST', path: '/api/stations', description: 'Cria uma nova estação (requer token).' },
-  { method: 'GET', path: '/api/stations/{id}', description: 'Retorna os dados de uma estação.' },
-  { method: 'PUT', path: '/api/stations/{id}', description: 'Substitui os dados de uma estação (requer token).' },
-  { method: 'PATCH', path: '/api/stations/{id}', description: 'Atualiza parcialmente os dados de uma estação (requer token).' },
-  { method: 'DELETE', path: '/api/stations/{id}', description: 'Exclui uma estação (requer token).' },
-  {
-    method: 'GET',
-    path: '/api/stations/{id}/series?metric=level&hours=24',
-    description: 'Consulta a série histórica por métrica (level ou rain) e período (1 a 72 horas).',
-  },
-  { method: 'GET', path: '/api/stations/{id}/summary', description: 'Apresenta as leituras mais recentes de nível e chuva.' },
-  { method: 'POST', path: '/api/token/', description: 'Autentica o usuário e retorna um token de acesso.' },
-]
-
 export interface TeamMember {
   name: string
   course: string
