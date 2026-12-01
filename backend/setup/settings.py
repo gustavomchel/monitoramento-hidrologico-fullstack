@@ -46,13 +46,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'drf_redesign', # Tema moderno(bootstrap 5) e responsivo para a Browsable API;
+    'corsheaders',
     'rest_framework',
     'django_filters',
     'api',
     'drf_spectacular',
     'drf_spectacular_sidecar',
     'rest_framework.authtoken',
-    'corsheaders',
+    
 ]
 
 MIDDLEWARE = [
@@ -183,4 +184,9 @@ SPECTACULAR_SETTINGS = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+]
+
+# Permite requisições do frontend hospedado no Render.
+CORS_ALLOWED_ORIGINS = [
+    "https://monitoramento-hidrologico-fullstack-1.onrender.com",
 ]
