@@ -52,7 +52,7 @@ function Home() {
                   <img src="/img/emoji-wave.svg" alt="" />
                 </div>
                 <strong>Monitoramento hidrológico</strong>
-                <span>Estações · Séries históricas · Dados simulados</span>
+                <span>Estações · Resumos · Séries históricas · Dados simulados</span>
               </div>
             </div>
           </div>
@@ -81,7 +81,7 @@ function Home() {
               </article>
               <article className="feature">
                 <div className="feature-icon"><img src="/img/emoji-summary.svg" alt="" /></div>
-                <h3>Resumo</h3>
+                <h3>Resumos</h3>
                 <p>
                   Visão rápida das leituras mais recentes de nível e de chuva de cada estação,
                   com unidade e horário.
@@ -136,21 +136,19 @@ function Home() {
                 sistema: o painel consome a API e a documentação interativa é oferecida pelo
                 drf-spectacular.
               </p>
+              <a className="button commom-button" href={API_LINKS.root} {...externalLink}>Acessar API</a>
             </div>
 
             <div className="api-layout">
               <div>
-                <h3>Documentação e ferramentas</h3>
+                <h3>Documentações</h3>
                 <p className="muted">
-                  A API entrega os dados de estações, resumos e séries históricas em formato JSON
-                  para o painel e para outras aplicações; o botão Acessar API abre a raiz dela,
-                  com os recursos disponíveis. O Swagger UI é a documentação interativa: mostra os
+                  O Swagger UI é a documentação interativa: mostra os
                   endpoints e os parâmetros e permite testar requisições no próprio navegador. O
                   Redoc apresenta a mesma documentação em formato de leitura, organizada por
                   seções e fácil de consultar.
                 </p>
                 <div className="actions">
-                  <a className="button commom-button" href={API_LINKS.root} {...externalLink}>Acessar API</a>
                   <a className="button commom-button" href={API_LINKS.swagger} {...externalLink}>Acessar Swagger UI</a>
                   <a className="button commom-button" href={API_LINKS.redoc} {...externalLink}>Acessar Redoc</a>
                 </div>
