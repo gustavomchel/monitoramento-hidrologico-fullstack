@@ -188,5 +188,5 @@ CORS_ALLOWED_ORIGINS = [
 
 # Permite requisições do frontend hospedado no Render.
 CORS_ALLOWED_ORIGINS = [
-    "https://monitoramento-hidrologico-fullstack-1.onrender.com",
+    "https://monitoramento-hidrologico-full.onrender.com",
 ]
