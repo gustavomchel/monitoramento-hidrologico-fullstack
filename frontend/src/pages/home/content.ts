@@ -1,7 +1,7 @@
 // Conteúdo da página inicial: links, equipe, endpoints e instituições.
 // Para trocar o endereço do repositório na página, altere apenas REPO_URL.
 export const REPO_URL =
-  'https://github.com/vitorhngo/monitoramento-hidrologico-fullstack'
+  'https://github.com/gustavomchel/monitoramento-hidrologico-fullstack.git'
 
 // URL base da API: a mesma variável usada pelos serviços do painel (frontend/.env).
 const API_BASE_URL: string =
