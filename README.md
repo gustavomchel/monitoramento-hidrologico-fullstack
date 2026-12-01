@@ -12,7 +12,7 @@ A página inicial apresenta o projeto, a equipe e os acessos à API; o painel ap
 
 ## Tecnologias
 
-- **Backend:** Python, Django 6.1.2, Django REST Framework 3.18.3, SQLite, django-filter e django-cors-headers.
+- **Backend:** Python 3.14.6, Django 6.1.2, Django REST Framework 3.18.3, SQLite, django-filter e django-cors-headers.
 - **Documentação da API:** drf-spectacular, Swagger UI e ReDoc.
 - **Frontend:** React 19, TypeScript 6, React Router 7, Vite 8, Recharts 3 e CSS.
 - **Dados de demonstração:** geração de CSV por script Python e importação pelo Django ORM.
@@ -48,7 +48,7 @@ monitoramento-hidrologico-fullstack/
 │   ├── requirements.txt
 │   ├── .env.example
 │   ├── setup/                  # Configuração e URLs do Django
-│   └── api/                    # Modelos, views, filtros, testes e dados
+│   └── api/                    # Models, serializers, views, filters, tests, schemas, renderers e dados
 └── frontend/
     ├── README.md
     ├── package.json
@@ -59,7 +59,7 @@ monitoramento-hidrologico-fullstack/
 
 ## Execução local
 
-**Pré-requisitos:** Git, Python compatível com `backend/requirements.txt`, Node.js e npm compatíveis com `frontend/package.json`.
+**Pré-requisitos:** Git, Python 3.14.6 compatível com `backend/requirements.txt`, Node.js e npm compatíveis com `frontend/package.json`.
 
 ```bash
 git clone https://github.com/vitorhngo/monitoramento-hidrologico-fullstack.git
