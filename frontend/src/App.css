@@ -1,0 +1,283 @@
+/* Estrutura principal */
+#root {
+  min-height: 100vh;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* Cabeçalho */
+header {
+  background-color: #0f3d5e;
+  color: #ffffff;
+  padding: 32px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+header h1 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+}
+
+header p {
+  margin: 0;
+  color: #dbeafe;
+  line-height: 1.6;
+}
+
+/* Seções */
+section {
+  background-color: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+section h2 {
+  margin-top: 0;
+  color: #0f3d5e;
+  font-size: 1.35rem;
+}
+
+section p {
+  line-height: 1.6;
+}
+
+/* Seleção de estações */
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #334155;
+}
+
+select {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+.station-details {
+  margin-top: 24px;
+  padding: 20px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.station-details h3 {
+  margin: 0 0 16px;
+  color: #0f3d5e;
+}
+
+.station-details p {
+  margin: 8px 0;
+  color: #475569;
+}
+
+/* Cartões de medições */
+.measurements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.measurement-card {
+  padding: 24px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.measurement-card h3 {
+  margin: 0 0 18px;
+  color: #334155;
+  font-size: 1rem;
+}
+
+.measurement-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f3d5e;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.measurement-value span {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.measurement-time {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+/* Controles do histórico */
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.metric-controls,
+.period-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-label {
+  font-weight: 600;
+  color: #334155;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button-group button {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-weight: 500;
+}
+
+.button-group button:hover {
+  background-color: #e2e8f0;
+}
+
+.button-group button.active {
+  background-color: #0f3d5e;
+  border-color: #0f3d5e;
+  color: #ffffff;
+}
+
+/* Gráficos */
+.chart-wrapper {
+  width: 100%;
+  height: 340px;
+  min-width: 0;
+}
+
+.history-note {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 16px;
+}
+
+/* Rodapé */
+footer {
+  text-align: center;
+  padding: 20px 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* Controles visuais*/
+.demo-controls {
+  margin: 20px 0;
+  padding: 16px;
+  background-color: #f1f5f9;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+}
+
+.demo-controls select {
+  max-width: 300px;
+}
+
+.history-feedback {
+  padding: 28px;
+  margin: 16px 0;
+  text-align: center;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1d4ed8;
+}
+
+.error-feedback {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.error-feedback button {
+  padding: 10px 16px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.error-feedback button:hover {
+  background-color: #fee2e2;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+  main {
+    padding: 16px;
+  }
+
+  header {
+    padding: 24px 20px;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+  }
+
+  section {
+    padding: 20px;
+  }
+
+  .measurements-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .measurement-card {
+    padding: 20px;
+  }
+
+  .history-controls {
+    flex-direction: column;
+  }
+
+  .chart-wrapper {
+    height: 270px;
+  }
+}
+
+/* Link para voltar à página inicial (cabeçalho do painel) */
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #dbeafe;
+  font-size: 0.95rem;
+}
+
+.back-link:hover {
+  color: #ffffff;
+}
