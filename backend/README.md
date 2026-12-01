@@ -1,136 +1,118 @@
-# Backend — Arquitetura e requisitos
+# Backend — Monitoramento Hidrológico
 
-API REST do **Monitoramento Hidrológico**, desenvolvida com **Python, Django, Django REST Framework (DRF) e SQLite**. Fornece consultas a estações fictícias e observações sintéticas de nível e chuva.
+API REST em **Python + Django** para consultar estações hidrológicas fictícias e observações sintéticas de nível de rios e chuva, persistidas em SQLite.
 
-> **Dados simulados — sem finalidade operacional.** A API não monitora rios reais.
+> **Dados simulados, sem finalidade operacional.** Esta API não recebe medições de rios reais.
 
-## 1. Origem dos requisitos e adaptação
+[Navegar para o README principal](../README.md) · [Ver integração com o frontend](../frontend/README.md#integração-com-a-api)
 
-O **Guia de Desafios da COGMO Technology** originalmente propõe Node.js, Express e SQLite. O documento acadêmico **01 — Desafio COGMO** determina a adaptação para **Python + Django**, um script de seed em Python que exporte `observations.csv` e documentação da API com **drf-spectacular (Swagger/Redoc)**. As funcionalidades abaixo são separadas entre requisitos do desafio e implementações adicionais verificadas na branch `develop`.
+## Responsabilidades
 
-## 2. Arquitetura implementada
+- Disponibilizar listagem, detalhes, resumos e séries históricas de estações.
+- Validar métricas (`level` e `rain`) e períodos de consulta de 1 a 72 horas.
+- Persistir estações e observações com integridade relacional e ordenação cronológica.
+- Gerar dados sintéticos em CSV e importá-los no SQLite.
+- Expor documentação OpenAPI com Swagger UI e ReDoc.
+- Proteger operações de escrita em estações por autenticação.
 
-A aplicação utiliza uma **arquitetura em camadas baseada nos componentes do Django/DRF**. Não se afirma a existência de uma camada independente de serviços: as regras de consulta e validação dos endpoints estão principalmente no `StationViewSet`.
+## Tecnologias e dependências
 
-```text
-Cliente HTTP / frontend React
-           |
-           v
-setup/urls.py e api/urls.py       # URLs e roteamento DRF
-           |
-           v
-api/views.py                     # StationViewSet, ações summary/series
-           |
-           +--> api/filters.py   # Filtros de estações
-           +--> api/serializers.py # Representação/validação JSON
-           |
-           v
-api/models.py                    # Station e Observation, Django ORM
-           |
-           v
-SQLite (db.sqlite3)
+- **Python e Django 6.1.2:** aplicação, migrações e ORM.
+- **Django REST Framework 3.18.3:** views, serialização e autenticação.
+- **SQLite:** persistência relacional local.
+- **django-filter:** filtragem de estações.
+- **django-cors-headers:** autorização de origens do frontend.
+- **django-environ:** configuração por variáveis de ambiente.
+- **drf-spectacular:** esquema OpenAPI, Swagger UI e ReDoc.
 
-api/scripts/seed.py              # Gera stations.csv e observations.csv
-           |
-           v
-api/data/*.csv
-           |
-           v
-api/management/commands/import_csv.py
-           |
-           v
-Django ORM -> SQLite
-```
+A lista completa de versões está em [`requirements.txt`](requirements.txt).
 
-**Responsabilidades:** `setup/` contém configurações globais e URLs; `api/models.py` define entidades e restrições; `api/views.py` implementa consultas e respostas HTTP; `api/serializers.py` serializa entidades; `api/filters.py` aplica filtros; `api/urls.py` registra o roteador; o seed e o comando de importação cuidam da carga sintética.
-
-## 3. Modelo de dados (MER/DER textual)
+## Estrutura de diretórios
 
 ```text
-STATION (1) ─────────── (N) OBSERVATION
-
-STATION                       OBSERVATION
-- id (PK, texto)              - id (PK)
-- name                        - station_id (FK -> STATION.id)
-- river                       - metric ('level' | 'rain')
-- municipality                - observed_at (data/hora)
-                              - value (número)
-                              - unit ('m' | 'mm/h')
-                              - source ('synthetic')
+backend/
+├── README.md
+├── manage.py
+├── requirements.txt
+├── .env.example
+├── setup/
+│   ├── settings.py              # Configuração do Django e CORS
+│   └── urls.py                  # Rotas globais, documentação e token
+└── api/
+    ├── models.py                # Station e Observation
+    ├── views.py                 # StationViewSet, summary e series
+    ├── serializers.py           # Serialização de respostas
+    ├── filters.py               # Filtros de estações
+    ├── urls.py                  # Roteador DRF
+    ├── schemas.py               # Esquemas de ações da API
+    ├── renderers.py             # Renderização da série
+    ├── scripts/seed.py          # Geração dos arquivos CSV
+    ├── data/                    # CSVs gerados
+    ├── management/commands/     # Comando import_csv
+    ├── migrations/              # Migrações do banco
+    └── tests/                   # Suítes de testes automatizados
 ```
 
-**Integridade implementada:** chave estrangeira com exclusão em cascata; unicidade de `(name, river, municipality)` em estações; unicidade de `(station, metric, observed_at)` em observações; restrições para métricas válidas e compatibilidade entre métrica e unidade; índice composto `(station, metric, observed_at)`. Esse diagrama textual resume as entidades, mas **não substitui um DER gráfico**, caso seja exigido na entrega.
+As entidades são **Station** (identificador textual, nome, rio e município) e **Observation** (estação, métrica, horário, valor, unidade e origem). Uma estação possui várias observações. As métricas são nível em metros (`m`) e chuva em milímetros por hora (`mm/h`); as observações usam UTC e origem sintética.
 
-## 4. Requisitos funcionais (RF)
+## Endpoints e funcionalidades da API
 
-A tabela distingue o **contrato da empresa** e os **complementos do código atual**. O status “implementado” se refere à presença da funcionalidade no código consultado, não a uma execução de testes neste levantamento.
+URL base local: `http://127.0.0.1:8000/api`.
 
-| ID | Requisito | Origem | Situação no código |
-| --- | --- | --- | --- |
-| RF01 | Listar as três estações fictícias por `GET /api/stations` | COGMO | Implementado |
-| RF02 | Consultar últimas leituras e identificação da estação por `GET /api/stations/{id}/summary` | COGMO | Implementado |
-| RF03 | Consultar série de nível por `metric=level`, em metros | COGMO | Implementado |
-| RF04 | Consultar série de chuva por `metric=rain`, em mm/h | COGMO | Implementado |
-| RF05 | Filtrar séries por janela de 1 a 72 horas (padrão 24) | COGMO | Implementado |
-| RF06 | Validar estação, métrica e janela de consulta; devolver erros HTTP adequados | COGMO | Implementado nas views |
-| RF07 | Gerar três estações e observações sintéticas por seed local | COGMO + adaptação | Implementado em Python |
-| RF08 | Exportar observações para CSV e importá-las no banco sem duplicação | Adaptação + COGMO | Implementado |
-| RF09 | Documentar o contrato da API e como executá-la | COGMO + adaptação | Swagger, Redoc e README |
-| RF10 | Consultar estação individual e filtrar listagem | Complemento do projeto | Implementado |
-| RF11 | Criar, atualizar e excluir estações com autenticação | Complemento do projeto | Implementado pelo ModelViewSet e permissões DRF |
-| RF12 | Emitir token de autenticação para usuário cadastrado | Complemento do projeto | Implementado |
+- `GET /api/stations` — lista estações; permite filtros definidos em `api/filters.py`.
+- `GET /api/stations/{id}` — consulta uma estação específica.
+- `GET /api/stations/{id}/summary` — retorna identificação da estação e últimas leituras de nível e chuva (`latest_readings`), com indicador `is_simulated`.
+- `GET /api/stations/{id}/series?metric=level&hours=24` — série de nível em `m`.
+- `GET /api/stations/{id}/series?metric=rain&hours=24` — série de chuva em `mm/h`.
+- `POST /api/stations` — cria uma estação; exige autenticação.
+- `PUT`, `PATCH` ou `DELETE /api/stations/{id}` — modifica ou exclui uma estação; exige autenticação.
+- `POST /api/token/` — obtém token com usuário e senha cadastrados.
 
-**Observação:** autenticação **não é exigência da proposta original da COGMO**, que explicitamente dispensa credenciais. É uma ampliação de escopo da implementação atual.
+**Regras da série:** `metric` é obrigatório (`level` ou `rain`); `hours` é opcional, inteiro entre 1 e 72 (padrão 24). O período é calculado a partir do horário atual do servidor. A resposta inclui `station_id`, `metric`, `unit`, `hours`, `simulated`, `source` e `points`, em ordem cronológica. A API não cria pontos para horários sem observações.
 
-## 5. Requisitos não funcionais (RNF)
+As rotas de estações **não têm barra final**. Filtros inválidos retornam HTTP 400 e estações inexistentes retornam HTTP 404. Para o formato detalhado das respostas, consulte [Swagger UI](http://127.0.0.1:8000/api/docs/) com o servidor iniciado.
 
-| ID | Requisito / critério | Base e observação |
-| --- | --- | --- |
-| RNF01 | Usar Python + Django como stack de backend | Obrigatório pela adaptação acadêmica |
-| RNF02 | Persistir dados em banco relacional SQLite, com chaves e integridade | Guia COGMO; constraints e FK presentes nos modelos |
-| RNF03 | Tratar horários em UTC, com datas ISO 8601 | Guia COGMO; seed gera `Z`, serializer de pontos utiliza UTC |
-| RNF04 | Manter nível em `m` e chuva em `mm/h`, sem misturar unidades | Guia COGMO; restrições nos modelos |
-| RNF05 | Não inventar observações em períodos sem dados | Guia COGMO; a consulta retorna somente registros existentes |
-| RNF06 | Identificar explicitamente os dados como simulados | Guia COGMO; respostas de resumo e série possuem indicadores; verificar também a apresentação de todas as respostas da API |
-| RNF07 | Garantir ordenação cronológica do histórico | Guia COGMO; `order_by('observed_at')` |
-| RNF08 | Evitar duplicação ao executar a carga novamente | Guia COGMO; `update_or_create` e constraints |
-| RNF09 | Validar entradas e utilizar consultas seguras | Guia COGMO; uso de Django ORM e validação de parâmetros |
-| RNF10 | Disponibilizar documentação compreensível e reproduzível | Guia COGMO e adaptação; Swagger/Redoc e instruções locais |
-| RNF11 | Proteger credenciais e chave secreta fora do código versionado | Boa prática aplicada por `.env.example` e `django-environ`; conferir `.gitignore` |
-| RNF12 | Possibilitar testes automatizados | Boa prática; comando `python manage.py test` disponível; cobertura e aprovação não verificadas aqui |
+O frontend utiliza as consultas públicas descritas em [Integração com a API](../frontend/README.md#integração-com-a-api).
 
-**Fora do escopo obrigatório:** previsão por IA, integração com sensores reais, alertas de risco, autenticação, deploy, alta disponibilidade e infraestrutura complexa. O projeto atual adicionou autenticação como funcionalidade extra.
+## Autenticação e permissões
 
-## 6. API e regras
+As consultas GET são públicas. A configuração do DRF utiliza `IsAuthenticatedOrReadOnly`, `TokenAuthentication` e `SessionAuthentication` para exigir autenticação nas operações de escrita.
 
-Base local: `http://127.0.0.1:8000/api`.
+Para criar um usuário local, dentro de `backend/` e com o ambiente ativo:
 
-| Método | Rota | Acesso |
-| --- | --- | --- |
-| GET | `/api/stations` | Público |
-| GET | `/api/stations/{id}` | Público |
-| GET | `/api/stations/{id}/summary` | Público |
-| GET | `/api/stations/{id}/series?metric=level&hours=24` | Público |
-| GET | `/api/stations/{id}/series?metric=rain&hours=24` | Público |
-| POST | `/api/stations` | Autenticado |
-| PUT/PATCH/DELETE | `/api/stations/{id}` | Autenticado |
-| POST | `/api/token/` | Credenciais de usuário |
+```bash
+python manage.py createsuperuser
+```
 
-As rotas de estações são configuradas **sem barra final**. O parâmetro `metric` é obrigatório (`level` ou `rain`); `hours` é opcional, inteiro de 1 a 72, com padrão 24. A série retorna `station_id`, `metric`, `unit`, `hours`, `simulated`, `source` e `points`; o resumo retorna `is_simulated`, `station` e `latest_readings`. Respostas esperadas incluem `400` para filtros inválidos, `404` para estação ausente e `401` para operações sem autenticação adequada.
+Com a API iniciada, solicite um token:
 
-**Integração com o frontend:** o React utiliza os IDs textuais retornados pela API (por exemplo, `EST-01`) e consulta os endpoints públicos de listagem, resumo e série. Não é necessário token para essas consultas.
+```bash
+curl -X POST http://127.0.0.1:8000/api/token/ -d "username=SEU_USUARIO" -d "password=SUA_SENHA"
+```
 
-O `django-cors-headers` está configurado em `setup/settings.py`, com `CorsMiddleware` e `CORS_ALLOWED_ORIGINS` permitindo `http://localhost:5173` e `http://127.0.0.1:5173`. Caso a origem do frontend mude, revise a lista de origens permitidas. O frontend configura `VITE_API_BASE_URL=http://127.0.0.1:8000` em seu próprio `.env`.
+Nas operações autenticadas, envie o cabeçalho `Authorization: Token SEU_TOKEN`. Não exponha tokens no código do frontend.
 
-### Documentação interativa
+## Configuração e variáveis de ambiente
 
-- Swagger UI: `http://127.0.0.1:8000/api/docs/`
-- Redoc: `http://127.0.0.1:8000/api/redoc/`
-- OpenAPI: `http://127.0.0.1:8000/api/schema/`
+Copie [`.env.example`](.env.example) para `.env` dentro de `backend/` e configure:
 
-## 7. Instalação e execução
+```dotenv
+DJANGO_SECRET_KEY=SUBSTITUA_POR_UMA_CHAVE_GERADA
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+```
 
-Pré-requisitos: Python compatível com as dependências fixadas em `requirements.txt` (a documentação anterior indica Python 3.14.6), Git e ambiente virtual. A partir da **raiz do repositório**:
+Gere uma chave de desenvolvimento com:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Não versione `.env`. A configuração CORS permite, por padrão, `http://localhost:5173` e `http://127.0.0.1:5173`. Se a origem do Vite mudar, revise `CORS_ALLOWED_ORIGINS` em `setup/settings.py`. A variável usada pelo cliente React está descrita no [README do frontend](../frontend/README.md#configuração-e-variáveis-de-ambiente).
+
+## Instalação e execução
+
+**Pré-requisitos:** Python compatível com as dependências fixadas, Git e terminal. Execute a partir da raiz do repositório:
 
 ```bash
 cd backend
@@ -149,21 +131,13 @@ Ative o ambiente virtual:
 source .venv/bin/activate
 ```
 
-Instale as dependências:
+Instale os pacotes:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Copie `backend/.env.example` para `backend/.env` (estando em `backend/`, use `.env.example` como origem) e gere uma chave:
-
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
-Substitua `replace-with-your-own-secret-key` pelo valor gerado. Para desenvolvimento local, mantenha `DJANGO_DEBUG=True` e `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1`. **Não versione o `.env`.**
-
-Prepare o banco, gere os CSVs e importe os registros:
+Configure o `.env` conforme [Configuração e variáveis de ambiente](#configuração-e-variáveis-de-ambiente). Em seguida:
 
 ```bash
 python manage.py migrate
@@ -172,38 +146,36 @@ python manage.py import_csv
 python manage.py runserver
 ```
 
-O seed gera `api/data/stations.csv` e `api/data/observations.csv`. Ele utiliza a hora atual em UTC como referência; a importação utiliza `update_or_create` para evitar duplicações das mesmas chaves. A execução em horários diferentes pode gerar novos registros, portanto **idempotência não significa manter sempre a mesma quantidade total de observações**.
+O seed gera `api/data/stations.csv` e `api/data/observations.csv`. O comando de importação carrega os registros no banco usando o Django ORM. A importação evita duplicar a mesma chave lógica; como o seed usa o horário UTC atual, execuções em horas diferentes podem adicionar novas observações.
 
-Para verificar testes, esteja dentro da pasta `backend` para usar `manage.py`:
+Após iniciar o backend, execute o [frontend](../frontend/README.md#instalação-e-execução) em outro terminal.
 
-```bash
-python manage.py test api.tests.test_unit # Testes unitários
-python manage.py test api.tests.test_api # Testes de integração
-```
+## Execução dos testes
 
-## 8. Autenticação (funcionalidade adicional)
+Dentro de `backend/`, com o ambiente virtual ativo e `.env` configurado:
 
 ```bash
-python manage.py createsuperuser
+python manage.py test
 ```
 
-Com o servidor iniciado, solicite o token:
+Para executar as suítes separadamente:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/token/ -d "username=SEU_USUARIO" -d "password=SUA_SENHA"
+python manage.py test api.tests.test_unit
+python manage.py test api.tests.test_api
 ```
 
-Em operações de escrita, envie `Authorization: Token SEU_TOKEN`. O projeto configura `IsAuthenticatedOrReadOnly`, `TokenAuthentication` e `SessionAuthentication` no DRF.
+Os testes existentes cobrem cenários de resumo e série, incluindo métricas inválidas, limites de período, ordenação e estação inexistente.
 
-## 9. Limites e evolução
+## Documentação da API: Swagger e ReDoc
 
-- A API usa dados fictícios e não deve sustentar decisões hidrológicas reais.
-- A janela histórica é calculada relativamente ao horário atual do servidor (`timezone.now()`); o frontend integrado solicita os períodos de 12, 24 ou 48 horas.
-- A integração com o frontend está implementada. Recomenda-se validar o fluxo completo no navegador, incluindo CORS, horários, unidades e tratamento de falhas.
-- Para a entrega acadêmica, anexar ou criar também um **DER gráfico**, além do modelo textual acima, se solicitado pelo professor.
+Com `python manage.py runserver` em execução:
 
-## Referências
+- [Swagger UI — explorar e testar endpoints](http://127.0.0.1:8000/api/docs/)
+- [ReDoc — consultar a referência da API](http://127.0.0.1:8000/api/redoc/)
+- [Esquema OpenAPI](http://127.0.0.1:8000/api/schema/)
 
-- **01 — Desafio COGMO:** adaptação acadêmica Python + Django e entregáveis.
-- **01 — Guia de Desafios COGMO Technology:** contrato HTTP, regras de dados, escopo e avaliação.
-- Código da branch [`develop`](https://github.com/vitorhngo/monitoramento-hidrologico-fullstack/tree/develop), especialmente `backend/api/` e `backend/setup/`.
+## Navegação
+
+- [README principal — visão geral e equipe](../README.md)
+- [README do frontend — interface e integração](../frontend/README.md)

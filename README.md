@@ -1,109 +1,84 @@
-# Monitoramento Hidrológico
+# Monitoramento Hidrológico Fullstack
 
-Sistema didático fullstack para consulta e visualização de **dados sintéticos** de nível de rios e precipitação em três estações fictícias. O projeto reúne uma API REST em **Python + Django** e uma interface em **React + TypeScript**, conforme o desafio da COGMO Technology adaptado para o curso.
+Aplicação acadêmica para consulta e visualização de **dados sintéticos** de nível de rios e precipitação em três estações fictícias. O sistema integra uma API REST em **Python + Django** a uma interface web em **React + TypeScript**.
 
-> **Dados simulados — sem finalidade operacional.** As medições não representam rios reais e não devem ser utilizadas para alertas ou decisões.
+> **Dados simulados, sem finalidade operacional.** As observações não representam rios reais e não devem fundamentar alertas ou decisões.
 
-## Objetivo e escopo
+## Sobre o projeto
 
-Permitir a seleção de uma estação, a consulta de suas últimas medições e a exploração de históricos de nível (`m`) e chuva (`mm/h`). Os horários das observações são tratados em UTC. O desafio não exige sensores reais, previsão por IA, alertas de risco, deploy ou alta disponibilidade.
+A aplicação permite selecionar estações, consultar a leitura mais recente de nível (`m`) e chuva (`mm/h`) e visualizar séries históricas com períodos de 12, 24 ou 48 horas no painel. As observações utilizam horários UTC; períodos sem leituras não são preenchidos artificialmente.
+
+A página inicial apresenta o projeto, a equipe e os acessos à API; o painel apresenta os dados. O sistema não integra sensores reais nem oferece previsões ou alertas hidrológicos.
 
 ## Tecnologias
 
-| Camada | Tecnologias |
-| --- | --- |
-| Backend | Python, Django 6.1.2, Django REST Framework 3.18.3, SQLite, django-filter, django-cors-headers |
-| Documentação da API | drf-spectacular, Swagger UI e Redoc |
-| Frontend | React 19, TypeScript 6, Vite 8, Recharts 3 |
-| Dados de demonstração | Script Python, CSV e importação pelo Django ORM |
+- **Backend:** Python, Django 6.1.2, Django REST Framework 3.18.3, SQLite, django-filter e django-cors-headers.
+- **Documentação da API:** drf-spectacular, Swagger UI e ReDoc.
+- **Frontend:** React 19, TypeScript 6, React Router 7, Vite 8, Recharts 3 e CSS.
+- **Dados de demonstração:** geração de CSV por script Python e importação pelo Django ORM.
 
-## Organização
+As versões completas constam de [`backend/requirements.txt`](backend/requirements.txt) e [`frontend/package.json`](frontend/package.json).
+
+## Arquitetura
+
+```text
+Navegador (React + TypeScript)
+          |
+          | HTTP / JSON
+          v
+API REST (Django + DRF)
+          |
+          | Django ORM
+          v
+      SQLite
+
+Script Python de seed -> CSVs -> comando import_csv -> SQLite
+```
+
+O frontend consome endpoints públicos de estações, resumo e séries. Operações de escrita em estações exigem autenticação. Consulte [as rotas e permissões no README do backend](backend/README.md#endpoints-e-funcionalidades-da-api) e [o consumo da API no README do frontend](frontend/README.md#integração-com-a-api).
+
+## Estrutura do repositório
 
 ```text
 monitoramento-hidrologico-fullstack/
-├── README.md                 # Visão geral
+├── README.md
 ├── backend/
-│   ├── README.md             # Arquitetura, requisitos e execução da API
+│   ├── README.md
 │   ├── manage.py
 │   ├── requirements.txt
 │   ├── .env.example
-│   ├── setup/                # Configuração e URLs do Django
-│   └── api/                  # Modelos, rotas, views, seed e importação
+│   ├── setup/                  # Configuração e URLs do Django
+│   └── api/                    # Modelos, views, filtros, testes e dados
 └── frontend/
-    ├── README.md             # Interface e instruções de execução
+    ├── README.md
     ├── package.json
-    └── src/                  # Componentes, serviços HTTP e tipos
+    ├── .env.example
+    ├── public/                 # Recursos estáticos
+    └── src/                    # Páginas, componentes, serviços e tipos
 ```
 
-## Situação das partes
+## Execução local
 
-- **Backend:** API Django implementada para estações, resumos e séries históricas; inclui CRUD de estações protegido por autenticação nas operações de escrita.
-- **Frontend:** interface que consulta estações, resumos e históricos pela API, com estados de carregamento, erro e histórico vazio.
-- **Integração:** implementada na branch `develop` por serviços HTTP com `fetch`, URL configurável e CORS no Django.
-
-## Começar
+**Pré-requisitos:** Git, Python compatível com `backend/requirements.txt`, Node.js e npm compatíveis com `frontend/package.json`.
 
 ```bash
-git clone --branch develop https://github.com/vitorhngo/monitoramento-hidrologico-fullstack.git
+git clone https://github.com/vitorhngo/monitoramento-hidrologico-fullstack.git
 cd monitoramento-hidrologico-fullstack
 ```
 
-### Backend
+1. Configure e inicie a API seguindo [instalação e execução do backend](backend/README.md#instalação-e-execução). Isso inclui ambiente virtual, `.env`, migrações, geração dos CSVs e importação dos dados.
+2. Em outro terminal, instale e inicie a interface seguindo [instalação e execução do frontend](frontend/README.md#instalação-e-execução). Configure `VITE_API_BASE_URL` para apontar para o servidor Django.
+3. Abra a URL exibida pelo Vite (habitualmente `http://localhost:5173/`). A página inicial fica em `/` e o painel em `/painel`.
 
-Crie e ative um ambiente virtual Python, instale as dependências e prepare o arquivo `backend/.env` a partir de `backend/.env.example`. Execute os comandos abaixo **dentro de `backend/`**, com o ambiente ativo:
+Por padrão, a API local fica em `http://127.0.0.1:8000/api/`. Os dois servidores precisam permanecer ativos para consultar os dados simulados disponibilizados pela API.
 
-```bash
-python -m pip install -r requirements.txt
-python manage.py migrate
-python api/scripts/seed.py
-python manage.py import_csv
-python manage.py runserver
-```
+## Equipe
 
-O arquivo `.env` deve conter `DJANGO_SECRET_KEY` configurada. Consulte [backend/README.md](backend/README.md) para instruções completas, inclusive criação da chave e autenticação.
+- **Vitor Hugo da Silva Araújo:** [GitHub](https://github.com/vitorhngo) · [LinkedIn](https://www.linkedin.com/in/vitorsilvadev/)
+- **Renato Moreira Santos Faria:** [GitHub](https://github.com/renasrenas2) · [LinkedIn](https://www.linkedin.com/in/renato-moreira-31a53b379/)
+- **Gustavo Michel Luna Ribeiro:** [GitHub](https://github.com/gustavomchel) · [LinkedIn](https://www.linkedin.com/in/gustavo-ribeiro-549463425/)
 
-API local: `http://127.0.0.1:8000/api/`  
-Swagger: `http://127.0.0.1:8000/api/docs/`  
-Redoc: `http://127.0.0.1:8000/api/redoc/`
+## Documentação
 
-### Frontend
-
-Em outro terminal, a partir da raiz:
-
-```bash
-cd frontend
-npm ci
-```
-
-Copie `frontend/.env.example` para `frontend/.env` e mantenha `VITE_API_BASE_URL=http://127.0.0.1:8000`. Com o backend em execução, rode:
-
-```bash
-npm run dev
-```
-
-Abra a URL informada pelo Vite (normalmente `http://localhost:5173/`). Mantenha os dois servidores em execução. O Django autoriza via CORS as origens `http://localhost:5173` e `http://127.0.0.1:5173`; se a porta mudar, ajuste a configuração ou libere a porta 5173. Consulte [frontend/README.md](frontend/README.md).
-
-## Contrato principal da API
-
-| Método | Rota | Finalidade |
-| --- | --- | --- |
-| GET | `/api/stations` | Listar estações |
-| GET | `/api/stations/{id}` | Consultar uma estação |
-| GET | `/api/stations/{id}/summary` | Últimas leituras de nível e chuva |
-| GET | `/api/stations/{id}/series?metric=level&hours=24` | Série histórica de nível |
-| GET | `/api/stations/{id}/series?metric=rain&hours=24` | Série histórica de chuva |
-
-A série aceita `hours` entre 1 e 72, com padrão 24. As rotas de estações não possuem barra final. O backend também disponibiliza operações de escrita autenticadas e emissão de token.
-
-## Documentação e referências
-
-- [Arquitetura e requisitos do backend](backend/README.md)
-- [Interface e funcionamento do frontend](frontend/README.md)
-- **COGMO Technology — Guia de Desafios:** contrato, escopo, critérios de avaliação e requisitos de cada trilha.
-- **01 — Desafio COGMO (adaptação acadêmica):** substituição de Node.js/Express por Python + Django, geração de CSV por script Python e documentação com drf-spectacular.
-
-## Integração e validação
-
-O frontend consulta os endpoints públicos de estações, resumo e série histórica, usando IDs textuais como `EST-01`. A API retorna dados sintéticos persistidos no SQLite. A janela histórica é relativa ao horário atual do servidor.
-
-Como próximos passos, validar a integração no navegador, incluindo erros, lacunas, unidades e UTC, e garantir que a interface identifique explicitamente os dados como simulados.
+- [README do backend — API, autenticação, testes e configuração](backend/README.md)
+- [README do frontend — páginas, componentes e integração](frontend/README.md)
